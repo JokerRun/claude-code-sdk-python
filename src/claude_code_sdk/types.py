@@ -140,3 +140,4 @@ class ClaudeCodeOptions:
     extra_args: dict[str, str | None] = field(
         default_factory=dict
     )  # Pass arbitrary CLI flags
+    return_raw_json: bool = False  # Return raw JSON data instead of parsed messages
