@@ -2,7 +2,7 @@
 
 import os
 from collections.abc import AsyncIterable, AsyncIterator
-from typing import Any
+from typing import Any, Union
 
 from ._internal.client import InternalClient
 from .types import ClaudeCodeOptions, Message
@@ -12,7 +12,7 @@ async def query(
     *,
     prompt: str | AsyncIterable[dict[str, Any]],
     options: ClaudeCodeOptions | None = None,
-) -> AsyncIterator[Message]:
+) -> AsyncIterator[Union[Message, dict[str, Any]]]:
     """
     Query Claude Code for one-shot or unidirectional streaming interactions.
 
@@ -98,5 +98,9 @@ async def query(
 
     client = InternalClient()
 
-    async for message in client.process_query(prompt=prompt, options=options):
-        yield message
+    if options.return_raw_json:
+        async for raw_data in client.process_query_raw(prompt=prompt, options=options):
+            yield raw_data
+    else:
+        async for message in client.process_query(prompt=prompt, options=options):
+            yield message

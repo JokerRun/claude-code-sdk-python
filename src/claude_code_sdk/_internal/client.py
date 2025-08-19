@@ -31,3 +31,21 @@ class InternalClient:
 
         finally:
             await transport.disconnect()
+
+    async def process_query_raw(
+        self, prompt: str | AsyncIterable[dict[str, Any]], options: ClaudeCodeOptions
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Process a query and return raw JSON data without parsing."""
+
+        transport = SubprocessCLITransport(
+            prompt=prompt, options=options, close_stdin_after_prompt=True
+        )
+
+        try:
+            await transport.connect()
+
+            async for data in transport.receive_messages():
+                yield data
+
+        finally:
+            await transport.disconnect()
